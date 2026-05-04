@@ -3,7 +3,8 @@ import 'package:timezone/data/latest.dart' as tz;
 import 'package:timezone/timezone.dart' as tz;
 
 class NotificationService {
-  static final NotificationService _notificationService = NotificationService._internal();
+  static final NotificationService _notificationService =
+      NotificationService._internal();
 
   factory NotificationService() {
     return _notificationService;
@@ -11,15 +12,17 @@ class NotificationService {
 
   NotificationService._internal();
 
-  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin = FlutterLocalNotificationsPlugin();
+  final FlutterLocalNotificationsPlugin flutterLocalNotificationsPlugin =
+      FlutterLocalNotificationsPlugin();
 
   Future<void> init() async {
     tz.initializeTimeZones();
 
     const AndroidInitializationSettings initializationSettingsAndroid =
-        AndroidInitializationSettings('ic_launcher');
+        AndroidInitializationSettings('@mipmap/ic_launcher');
 
-    const InitializationSettings initializationSettings = InitializationSettings(
+    const InitializationSettings initializationSettings =
+        InitializationSettings(
       android: initializationSettingsAndroid,
     );
 
@@ -30,7 +33,8 @@ class NotificationService {
 
   Future<void> requestPermissions() async {
     await flutterLocalNotificationsPlugin
-        .resolvePlatformSpecificImplementation<AndroidFlutterLocalNotificationsPlugin>()
+        .resolvePlatformSpecificImplementation<
+            AndroidFlutterLocalNotificationsPlugin>()
         ?.requestNotificationsPermission();
   }
 
@@ -40,6 +44,9 @@ class NotificationService {
     required String body,
     required DateTime scheduledTime,
   }) async {
+    // Geçmiş zamana bildirim planlanmasın
+    if (scheduledTime.isBefore(DateTime.now())) return;
+
     await flutterLocalNotificationsPlugin.zonedSchedule(
       id,
       title,
@@ -49,13 +56,14 @@ class NotificationService {
         android: AndroidNotificationDetails(
           'spaced_repetition_channel',
           'Aralıklı Tekrar Bildirimleri',
-          channelDescription: 'Tekrar etmen gereken kartları sana hatırlatır.',
+          channelDescription:
+              'Tekrar etmen gereken kartları sana hatırlatır.',
           importance: Importance.max,
           priority: Priority.high,
         ),
       ),
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
-      // ignore: deprecated_member_use
+      // v18 hâlâ bu parametreyi gerektiriyor
       uiLocalNotificationDateInterpretation:
           UILocalNotificationDateInterpretation.absoluteTime,
     );

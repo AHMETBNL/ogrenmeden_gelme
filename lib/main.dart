@@ -6,10 +6,15 @@ import 'screens/dashboard_screen.dart';
 
 void main() async {
   WidgetsFlutterBinding.ensureInitialized();
-  
-  // Initialize notifications
-  await NotificationService().init();
-  await NotificationService().requestPermissions();
+
+  // Initialize notifications - wrapped in try-catch so notification errors
+  // don't crash the app on startup
+  try {
+    await NotificationService().init();
+    await NotificationService().requestPermissions();
+  } catch (e) {
+    debugPrint('Notification init failed (non-fatal): $e');
+  }
 
   runApp(const OgrenmedenGelmeApp());
 }
@@ -29,7 +34,7 @@ class OgrenmedenGelmeApp extends StatelessWidget {
         theme: ThemeData(
           useMaterial3: true,
           colorScheme: ColorScheme.fromSeed(
-            seedColor: const Color(0xFF6366F1), // Indigo/Purple premium feel
+            seedColor: const Color(0xFF6366F1),
             brightness: Brightness.dark,
           ),
           appBarTheme: const AppBarTheme(
@@ -39,7 +44,9 @@ class OgrenmedenGelmeApp extends StatelessWidget {
           ),
           cardTheme: const CardThemeData(
             elevation: 4,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(16))),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.all(Radius.circular(16)),
+            ),
           ),
         ),
         home: const DashboardScreen(),
