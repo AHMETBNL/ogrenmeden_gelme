@@ -20,8 +20,9 @@ class DatabaseHelper {
 
     return await openDatabase(
       path,
-      version: 1,
+      version: 3,
       onCreate: _createDB,
+      onUpgrade: _upgradeDB,
     );
   }
 
@@ -37,9 +38,26 @@ CREATE TABLE flashcards (
   answer $textType,
   level $integerType,
   nextReviewTime $textType,
-  createdAt $textType
+  createdAt $textType,
+  totalReviews $integerType DEFAULT 0,
+  correctReviews $integerType DEFAULT 0
   )
 ''');
+  }
+
+  Future _upgradeDB(Database db, int oldVersion, int newVersion) async {
+    if (oldVersion < 3) {
+      try {
+        await db.execute('ALTER TABLE flashcards ADD COLUMN totalReviews INTEGER DEFAULT 0');
+      } catch (e) {
+        print("totalReviews might already exist: $e");
+      }
+      try {
+        await db.execute('ALTER TABLE flashcards ADD COLUMN correctReviews INTEGER DEFAULT 0');
+      } catch (e) {
+        print("correctReviews might already exist: $e");
+      }
+    }
   }
 
   Future<Flashcard> create(Flashcard flashcard) async {
@@ -52,7 +70,7 @@ CREATE TABLE flashcards (
     final db = await instance.database;
     final maps = await db.query(
       'flashcards',
-      columns: ['id', 'question', 'answer', 'level', 'nextReviewTime', 'createdAt'],
+      columns: ['id', 'question', 'answer', 'level', 'nextReviewTime', 'createdAt', 'totalReviews', 'correctReviews'],
       where: 'id = ?',
       whereArgs: [id],
     );

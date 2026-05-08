@@ -5,6 +5,8 @@ class Flashcard {
   final int level;
   final DateTime nextReviewTime;
   final DateTime createdAt;
+  final int totalReviews;
+  final int correctReviews;
 
   Flashcard({
     this.id,
@@ -13,6 +15,8 @@ class Flashcard {
     this.level = 0,
     required this.nextReviewTime,
     required this.createdAt,
+    this.totalReviews = 0,
+    this.correctReviews = 0,
   });
 
   Map<String, dynamic> toMap() {
@@ -23,6 +27,8 @@ class Flashcard {
       'level': level,
       'nextReviewTime': nextReviewTime.toIso8601String(),
       'createdAt': createdAt.toIso8601String(),
+      'totalReviews': totalReviews,
+      'correctReviews': correctReviews,
     };
   }
 
@@ -34,6 +40,8 @@ class Flashcard {
       level: map['level'],
       nextReviewTime: DateTime.parse(map['nextReviewTime']),
       createdAt: DateTime.parse(map['createdAt']),
+      totalReviews: map['totalReviews'] ?? 0,
+      correctReviews: map['correctReviews'] ?? 0,
     );
   }
 
@@ -44,6 +52,8 @@ class Flashcard {
     int? level,
     DateTime? nextReviewTime,
     DateTime? createdAt,
+    int? totalReviews,
+    int? correctReviews,
   }) {
     return Flashcard(
       id: id ?? this.id,
@@ -52,6 +62,8 @@ class Flashcard {
       level: level ?? this.level,
       nextReviewTime: nextReviewTime ?? this.nextReviewTime,
       createdAt: createdAt ?? this.createdAt,
+      totalReviews: totalReviews ?? this.totalReviews,
+      correctReviews: correctReviews ?? this.correctReviews,
     );
   }
 }
